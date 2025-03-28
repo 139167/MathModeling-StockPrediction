@@ -2,13 +2,19 @@ import pandas as pd
 from scipy import stats
 # Different while using MacOS since architecture is different
 
-# 创建DataFrame
-data1 = pd.read_csv('./Average-Method-Result.csv')
-data1= data1['idx']
-data2 = pd.read_csv('./Data YYL/000016-Out.csv')
+# Create DataFrame
+data1 = pd.read_csv('./Average-Method-Result copy.csv')
+data1 = data1['idx']
+data2 = pd.read_csv('./Data YYL/000016-Out copy.csv')
 idxrdet = data2['IdxDRet']
 cpct = data2['Change Percent']
 cp = data2['Close Price']
+
+# Probably related to date?
+# Operate data, MSt remove ??? element
+#               cpct, idxrdet, cp remove ??? element
+# Tried, not working
+# Fucking Why
 
 df1 = pd.DataFrame({'MSt': data1, 'IdxDRet': cpct})
 df2 = pd.DataFrame({'MSt': data1, 'Change Percent': idxrdet})
