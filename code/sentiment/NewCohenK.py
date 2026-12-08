@@ -108,7 +108,7 @@ def plot_results(combined_df, kappa_results):
     plt.xlabel('情绪评分')
     plt.ylabel('密度')
     plt.legend()
-    plt.savefig('results/score_distribution.png', dpi=300, bbox_inches='tight')
+    plt.savefig('results/figures/score_distribution.png', dpi=300, bbox_inches='tight')
     plt.close()
     
     # 2. 档位分布图（修复部分）
@@ -140,7 +140,7 @@ def plot_results(combined_df, kappa_results):
     plt.xlabel('档位')
     plt.ylabel('百分比(%)')
     plt.xticks(rotation=45)
-    plt.savefig('results/bin_distribution.png', dpi=300, bbox_inches='tight')
+    plt.savefig('results/figures/bin_distribution.png', dpi=300, bbox_inches='tight')
     plt.close()
     
     # 3. Kappa热力图（保持不变）
@@ -161,14 +161,15 @@ def plot_results(combined_df, kappa_results):
                    yticklabels=[f'Run {i+1}' for i in range(n_runs)],
                    vmin=0, vmax=1)
         plt.title('Cohen\'s Kappa 一致性')
-        plt.savefig('results/kappa_heatmap.png', dpi=300, bbox_inches='tight')
+        plt.savefig('results/figures/kappa_heatmap.png', dpi=300, bbox_inches='tight')
         plt.close()
 
 if __name__ == "__main__":
     # 1. 获取数据文件
-    run_files = sorted([f for f in os.listdir() if f.startswith('Run_') and f.endswith('.csv')])
+    run_dir = 'data/interim/llm_runs'
+    run_files = sorted([os.path.join(run_dir, f) for f in os.listdir(run_dir) if f.startswith('Run_') and f.endswith('.csv')])
     if not run_files:
-        print("未找到Run_*.csv文件！请将文件放在当前目录")
+        print("未找到 Run_*.csv 文件！请确认 data/interim/llm_runs/ 下存在运行结果")
         exit()
     
     print("找到运行文件:", *run_files, sep="\n- ")
@@ -192,8 +193,8 @@ if __name__ == "__main__":
     plot_results(combined_df, kappa_results)
     
     # 5. 保存结果
-    combined_df.to_csv('results/combined_results.csv', index=False)
-    with open('results/kappa_results.txt', 'w') as f:
+    combined_df.to_csv('results/tables/combined_results.csv', index=False)
+    with open('results/tables/kappa_results.txt', 'w') as f:
         f.write("Cohen's Kappa:\n")
         for k, v in kappa_results.items():
             f.write(f"{k}: {v if v is not None else '计算失败'}\n")

@@ -15,8 +15,8 @@ variables = 3
 # df = pd.read_csv('./M2.csv')
 
 # 读取数据集
-data1 = pd.read_csv('./Out.csv')
-data2 = pd.read_csv('./000016-Out.csv')
+data1 = pd.read_csv('data/processed/sentiment_daily_index.csv')
+data2 = pd.read_csv('data/processed/000016-Out.csv')
 
 MSt = data1['idx']
 idxrdet = data2['IdxDRet']
@@ -102,7 +102,7 @@ r2 = r2_score(y_true, y_pred)
 print(f'R2: {r2}')
 
 # 保存模型
-torch.save(model.state_dict(), 'lstm_model.pth')
+torch.save(model.state_dict(), 'data/models/lstm_legacy.pth')
 
 # 画图
 plt.figure(figsize=(10, 6))

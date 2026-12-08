@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pickle
 
 # 读取数据集
-df = pd.read_csv('./M2.csv')
+df = pd.read_csv('data/processed/M2.csv')
 
 # 处理数据
 from sklearn.preprocessing import MinMaxScaler
@@ -53,9 +53,9 @@ plt.title('Predicted vs True Value')
 plt.show()
 
 # 保存模型
-with open('svm_model.pkl', 'wb') as f:
+with open('data/models/svm_model_legacy.pkl', 'wb') as f:
     pickle.dump(model, f)
 
 # 保存缩放器
-with open('scaler.pkl', 'wb') as f:
+with open('data/models/scaler_legacy.pkl', 'wb') as f:
     pickle.dump(scaler, f)

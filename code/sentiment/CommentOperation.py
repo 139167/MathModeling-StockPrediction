@@ -4,7 +4,7 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 from tqdm import tqdm
 
-data = pd.read_csv('./Comment-Fixed.csv')
+data = pd.read_csv('data/interim/Comment-Fixed.csv')
 # print(data)
 
 def convert_dates_to_day_numbers(dates):

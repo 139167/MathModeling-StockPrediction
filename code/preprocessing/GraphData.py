@@ -15,7 +15,7 @@ def convert_dates_to_day_numbers(dates):
     return day_numbers
 
 # Read the data from the csv file
-data = pd.read_csv('./Original/000016-Data.csv')
+data = pd.read_csv('data/raw/000016-Data.csv')
 
 # Get the columns - 交易日期_TrdDt - 收盘价_ClPr - 涨跌幅_ChgPct
 date = data['交易日期_TrdDt']
@@ -29,4 +29,4 @@ idxdret = data['指数日收益率_IdxDRet']
 # Return the dates, close price and change percent into a new csv file
 data = {'Date': date, 'Close Price': close_price, 'Change Percent': change_percent, 'IdxDRet': idxdret}
 df = pd.DataFrame(data)
-df.to_csv('000016-Data-Processed.csv', index=False)
+df.to_csv('data/processed/000016-Data-Processed.csv', index=False)

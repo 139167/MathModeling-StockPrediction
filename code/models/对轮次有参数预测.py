@@ -26,8 +26,8 @@ CONFIG = {
     'TEST_SIZE': 0.3,         # 30%数据作为测试集
     'BATCH_SIZE': 32,         # 批大小
     'LEARNING_RATE': 0.01,    # 学习率
-    'MODEL_PATH_PREFIX': './Data/YYL/stock_model_epochs_',  # 模型保存路径前缀
-    'RESULTS_DIR': './Data/YYL/',  # 结果目录
+    'MODEL_PATH_PREFIX': './data/models/checkpoints/stock_model_epochs_',  # 模型保存路径前缀
+    'RESULTS_DIR': './results/figures/',  # 结果目录
     'HIDDEN_SIZE': 50,        # LSTM隐藏层大小
     'NUM_LAYERS': 2,          # LSTM层数
     'DROPOUT': 0.2,           # Dropout比例
@@ -39,6 +39,7 @@ warnings.filterwarnings('ignore')
 
 # 确保目录存在
 os.makedirs(CONFIG['RESULTS_DIR'], exist_ok=True)
+os.makedirs('./data/models/checkpoints', exist_ok=True)
 
 class StockDataset(Dataset):
     """自定义股票数据集类"""
@@ -388,8 +389,8 @@ def main():
     predictor = StockPredictor(CONFIG)
     
     # 1. 加载数据
-    price_path = './Data YYL/000016-Out.csv'
-    sentiment_path = './Out.csv'
+    price_path = './data/processed/000016-Out.csv'
+    sentiment_path = './data/processed/sentiment_scores.csv'
     scaled_data, original_df = predictor.load_data(price_path, sentiment_path)
     
     if scaled_data is None:
@@ -459,7 +460,7 @@ def main():
         'Train_R2': [m['train_metrics']['R2'] for m in all_metrics],
         'Test_R2': [m['test_metrics']['R2'] for m in all_metrics]
     })
-    results_df.to_csv(os.path.join(CONFIG['RESULTS_DIR'], 'all_metrics_comparison.csv'), index=False)
+    results_df.to_csv('results/tables/all_metrics_comparison.csv', index=False)
     
     print("\n所有训练完成，结果已保存!")
 

@@ -9,7 +9,7 @@ import string
 
 warnings.filterwarnings("ignore")
 
-with open('./Stopwords.txt', 'r', encoding='utf-8') as f:
+with open('data/interim/StopWords.txt', 'r', encoding='utf-8') as f:
     Stopwords = f.read().splitlines()
 
 # Update Blacklist to include all numbers and special characters
@@ -135,8 +135,8 @@ def method3(df, Blacklist):
 
 
 # Example usage
-df = pd.read_csv('./Comment-Fixed.csv')
-Stock = pd.read_csv('./000016-Data-Processed.csv')
+df = pd.read_csv('data/interim/Comment-Fixed.csv')
+Stock = pd.read_csv('data/processed/000016-Data-Processed.csv')
 
 # Convert the 'post_date' column to day numbers
 def convert_dates_to_day_numbers(dates):
@@ -149,5 +149,5 @@ df['post_date'] = convert_dates_to_day_numbers(pd.to_datetime(df['post_date']))
 # Using Method
 daily_sentiment, tokenized_df = method2(df, Blacklist)
 
-daily_sentiment.to_csv('./Data/Method2-Result.csv', index=False)
-Stock.to_csv('./Data/Method2-Stock.csv', index=False)
+daily_sentiment.to_csv('data/processed/Method2-Result.csv', index=False)
+Stock.to_csv('data/processed/Method2-Stock.csv', index=False)

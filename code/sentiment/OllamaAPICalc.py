@@ -166,7 +166,7 @@ def visualize_results(run_files, kappa_results):
     plt.xlabel('Sentiments')
     plt.ylabel('Density')
     plt.legend()
-    plt.savefig('plots/score_distribution.png', dpi=300, bbox_inches='tight')
+    plt.savefig('results/figures/score_distribution.png', dpi=300, bbox_inches='tight')
     plt.close()
     
     # 2. Kappa热力图
@@ -186,14 +186,14 @@ def visualize_results(run_files, kappa_results):
                         yticklabels=[f'Run {i+1}' for i in range(n_runs)],
                         vmin=0, vmax=1)
             plt.title('Cohen\'s Kappa')
-            plt.savefig('plots/kappa_heatmap.png', dpi=300, bbox_inches='tight')
+            plt.savefig('results/figures/kappa_heatmap.png', dpi=300, bbox_inches='tight')
             plt.close()
         except Exception as e:
             print(f"生成热力图时出错: {str(e)}")
 
 if __name__ == "__main__":
     # 配置参数
-    input_csv = 'Comment-同长度.csv'
+    input_csv = 'data/interim/Comment-同长度.csv'
     output_prefix = 'Run'
     num_runs = 5
     max_comments = 100
@@ -201,7 +201,7 @@ if __name__ == "__main__":
     # 运行处理
     run_files = []
     for i in range(1, num_runs+1):
-        output_csv = f"{output_prefix}_{i}.csv"
+        output_csv = f"data/interim/llm_runs/{output_prefix}_{i}.csv"
         print(f"\n▶ 开始处理第 {i}/{num_runs} 次运行...")
         
         # 如果文件已存在且完整，跳过处理
@@ -227,4 +227,4 @@ if __name__ == "__main__":
     
     print("\n✅ 处理完成！结果已保存到：")
     print(f"- 运行结果: {run_files}")
-    print(f"- 图表文件: plots/ 目录")
+    print(f"- 图表文件: results/figures/ 目录")

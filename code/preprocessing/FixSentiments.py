@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-data = pd.read_csv('./Sentiment-Process.csv')
+data = pd.read_csv('data/interim/sentiments/Sentiment-Process.csv')
 # print(data)
 dates = data['date']
 
@@ -22,9 +22,9 @@ for sentiment in sentiments:
     data['sentiments'] = data['sentiments'].replace(sentiment, sentiment_new)
 
 # print(data)
-data.to_csv('./Sentiment-Okay.csv', index=False)
+data.to_csv('data/interim/sentiments/Sentiment-Okay.csv', index=False)
 
-data_000016 = pd.read_csv('./000016-Data.csv')
+data_000016 = pd.read_csv('data/raw/000016-Data.csv')
 data_000016 = data_000016[447:]
 dates_000016 = data_000016['交易日期_TrdDt']
 change_rate = data_000016['涨跌幅_ChgPct']

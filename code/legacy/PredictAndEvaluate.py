@@ -29,7 +29,7 @@ class ResNetModel(nn.Module):
         return x
 
 # Load the model
-model_path = './resnet_model.pth'
+model_path = 'data/models/resnet_model.pth'
 model = ResNetModel()
 model.load_state_dict(torch.load(model_path))
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -37,7 +37,7 @@ model.to(device)  # Move the model to the GPU if available
 model.eval()  # Set the model to evaluation mode
 
 # Load Data
-df = pd.read_csv('./M2.csv')
+df = pd.read_csv('data/processed/M2.csv')
 X_test = []
 y_ans = []
 

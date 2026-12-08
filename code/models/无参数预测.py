@@ -27,7 +27,7 @@ CONFIG = {
     'EPOCHS': 100,            # 训练轮数
     'BATCH_SIZE': 32,         # 批大小
     'LEARNING_RATE': 0.01,   # 学习率
-    'MODEL_PATH': './Data/YYL/stock_model_without_sentiment.pth',  # 模型保存路径
+    'MODEL_PATH': './data/models/lstm_no_param.pth',  # 模型保存路径
     'HIDDEN_SIZE': 64,        # LSTM隐藏层大小
     'NUM_LAYERS': 2,          # LSTM层数
     'DROPOUT': 0.2            # Dropout比例
@@ -276,7 +276,7 @@ def main():
     predictor = StockPredictor(CONFIG)
     
     # 1. 加载数据
-    data_path = './Data YYL/000016-Out.csv'
+    data_path = './data/processed/000016-Out.csv'
     scaled_data, original_df = predictor.load_data(data_path)
     
     if scaled_data is None:
@@ -333,7 +333,7 @@ def main():
     predictor.save_metrics({
         '训练集': train_metrics,
         '测试集': test_metrics
-    }, 'metrics.csv')
+    }, 'results/tables/lstm_no_param_metrics.csv')
     print("\n预测完成!")
 
 if __name__ == '__main__':

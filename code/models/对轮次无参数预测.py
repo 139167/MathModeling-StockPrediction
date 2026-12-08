@@ -26,7 +26,7 @@ CONFIG = {
     'TEST_SIZE': 0.3,         # 30%数据作为测试集
     'BATCH_SIZE': 32,         # 批大小
     'LEARNING_RATE': 0.0001,    # 学习率
-    'MODEL_PATH_PREFIX': './Data/YYL/no_para_stock_model_epochs_',  # 模型保存路径前缀
+    'MODEL_PATH_PREFIX': './data/models/checkpoints/no_para_stock_model_epochs_',  # 模型保存路径前缀
     'HIDDEN_SIZE': 64,        # LSTM隐藏层大小
     'NUM_LAYERS': 1,          # LSTM层数
     'DROPOUT': 0.2            # Dropout比例
@@ -34,6 +34,9 @@ CONFIG = {
 
 # 忽略警告
 warnings.filterwarnings('ignore')
+
+# 确保模型保存目录存在
+os.makedirs('./data/models/checkpoints', exist_ok=True)
 
 class StockDataset(Dataset):
     """自定义股票数据集类"""
@@ -255,7 +258,7 @@ def main():
     predictor = StockPredictor(CONFIG)
     
     # 1. 加载数据
-    data_path = './Data YYL/000016-Out.csv'
+    data_path = './data/processed/000016-Out.csv'
     scaled_data, original_df = predictor.load_data(data_path)
     
     if scaled_data is None:
@@ -330,7 +333,7 @@ def main():
         plt.legend()
     
     plt.tight_layout()
-    plt.savefig('./Data/YYL/no_para_metrics_vs_epochs.png')
+    plt.savefig('./results/figures/no_para_metrics_vs_epochs.png')
     plt.show()
 
     # 5. 绘制损失曲线变化
@@ -349,7 +352,7 @@ def main():
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
-    plt.savefig('./Data/YYL/loss_no_para_curves.png')
+    plt.savefig('./results/figures/loss_no_para_curves.png')
     plt.show()
     
     # 6. 保存所有评估结果
@@ -364,7 +367,7 @@ def main():
         'Train_R2': [m['train_metrics']['R2'] for m in all_metrics],
         'Test_R2': [m['test_metrics']['R2'] for m in all_metrics]
     })
-    results_df.to_csv('./Data/YYL/all_no_para_metrics.csv', index=False)
+    results_df.to_csv('./results/tables/no_para_metrics_by_epoch.csv', index=False)
     
     print("\n所有训练完成，结果已保存!")
 

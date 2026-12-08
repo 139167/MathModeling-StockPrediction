@@ -13,9 +13,9 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 def calculate_similarity_and_plot():
     # 读取所有必要文件
     try:
-        avg_method = pd.read_csv('./Average-Method-Result.csv')
-        original_data = pd.read_csv('./Original/000016-Data.csv')
-        sentiment_index = pd.read_csv('./上证50情绪指数.csv')
+        avg_method = pd.read_csv('data/processed/sentiment_daily_index.csv')
+        original_data = pd.read_csv('data/raw/000016-Data.csv')
+        sentiment_index = pd.read_csv('data/processed/上证50情绪指数.csv')
     except FileNotFoundError as e:
         print(f"文件未找到: {e}")
         return
@@ -104,7 +104,7 @@ def calculate_similarity_and_plot():
                 center=0, vmin=-1, vmax=1, linewidths=.5)
     plt.title('因子与股票指标相关系数热力图')
     plt.tight_layout()
-    plt.savefig('correlation_heatmap.png')
+    plt.savefig('results/figures/correlation_heatmap.png')
     plt.show()
 
     # 绘制p值热力图（使用科学计数法显示真实值）
@@ -120,7 +120,7 @@ def calculate_similarity_and_plot():
                 linewidths=.5, cbar_kws={'label': '-log10(p值)'})
     plt.title('因子与股票指标p值热力图\n颜色表示显著性(-log10(p值))，标注为原始p值(科学计数法)')
     plt.tight_layout()
-    plt.savefig('pvalue_heatmap.png')
+    plt.savefig('results/figures/pvalue_heatmap.png')
     plt.show()
 
     # 绘制各因子与目标的散点图
@@ -140,7 +140,7 @@ def calculate_similarity_and_plot():
                 plt.ylabel(target_name)
         
         plt.tight_layout()
-        plt.savefig(f'scatter_plots_{target_name}.png')
+        plt.savefig(f'results/figures/scatter_plots_{target_name}.png')
         plt.show()
 
 if __name__ == "__main__":

@@ -27,8 +27,8 @@ CONFIG = {
     'EPOCHS': 100,            # 训练轮数
     'BATCH_SIZE': 32,         # 批大小
     'LEARNING_RATE': 0.01,   # 学习率
-    'MODEL_PATH': './Data/YYL/stock_model_with_sentiment.pth',  # 模型保存路径
-    'RESULTS_DIR': './Data/YYL/',  # 结果 目录
+    'MODEL_PATH': './data/models/lstm_with_sentiment.pth',  # 模型保存路径
+    'RESULTS_DIR': './results/figures/',  # 结果 目录
     'HIDDEN_SIZE': 50,        # LSTM隐藏层大小
     'NUM_LAYERS': 2,          # LSTM层数
     'DROPOUT': 0.2            # Dropout比例
@@ -405,7 +405,7 @@ class StockPredictor:
             'R2': [train_metrics['R2'], test_metrics['R2']],
             'MAPE': [train_metrics['MAPE'], test_metrics['MAPE']]
         })
-        metrics_df.to_csv(os.path.join(self.config['RESULTS_DIR'], 'metrics.csv'), index=False)
+        metrics_df.to_csv('results/tables/lstm_with_sentiment_metrics.csv', index=False)
 
 def main():
     print("股票价格预测系统启动...")
@@ -414,8 +414,8 @@ def main():
     predictor = StockPredictor(CONFIG)
     
     # 1. 加载数据
-    price_path = './Data YYL/000016-Out.csv'
-    sentiment_path = './Out.csv'
+    price_path = './data/processed/000016-Out.csv'
+    sentiment_path = './data/processed/sentiment_scores.csv'
     scaled_data, original_df = predictor.load_data(price_path, sentiment_path)
     
     if scaled_data is None:

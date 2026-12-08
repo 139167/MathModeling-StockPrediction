@@ -12,10 +12,10 @@ def normalize(val_list):
     base = np.clip(val_list, min_val, max_val) / (max_val - min_val + 1e-16)
     return base
     
-idx = pd.read_csv("./Average-Method-Result.csv")
+idx = pd.read_csv("data/processed/sentiment_daily_index.csv")
 idx = idx["idx"].values.tolist()
 
-stock = pd.read_csv("./Data YYL/000016-Out.csv")
+stock = pd.read_csv("data/processed/000016-Out.csv")
 idxrdet = stock["IdxDRet"].values.tolist()
 cp = stock["Close Price"].values.tolist()
 cpct = stock["Change Percent"].values.tolist()

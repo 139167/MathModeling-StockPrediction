@@ -15,8 +15,8 @@ variables = 4
 ratio = 0.8
 
 # 读取数据集
-data1 = pd.read_csv('./Out.csv')
-data2 = pd.read_csv('./000016-Out.csv')
+data1 = pd.read_csv('data/processed/sentiment_daily_index.csv')
+data2 = pd.read_csv('data/processed/000016-Out.csv')
 
 MSt = data1['idx']
 idxrdet = data2['IdxDRet']
@@ -113,7 +113,7 @@ r2 = r2_score(y_true, y_pred)
 print(f'R2: {r2}')
 
 # 保存模型
-torch.save(model.state_dict(), 'resnet_model.pth')
+torch.save(model.state_dict(), 'data/models/resnet_legacy.pth')
 
 # 画图：训练和验证损失曲线
 plt.figure(figsize=(10, 6))

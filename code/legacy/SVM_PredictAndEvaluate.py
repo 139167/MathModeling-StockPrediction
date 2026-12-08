@@ -6,7 +6,7 @@ import pickle
 import numpy as np
 
 # Load Data
-df = pd.read_csv('./M2.csv')
+df = pd.read_csv('data/processed/M2.csv')
 X_test = []
 y_ans = []
 
@@ -18,7 +18,7 @@ for i in range(len(df) - 3):
     y_ans.append(df['Close Price'].iloc[i + 3])
 
 # Load SVM model
-model_path = './svm_model.pkl'
+model_path = 'data/models/svm_model.pkl'
 with open(model_path, 'rb') as f:
     model = pickle.load(f)
 

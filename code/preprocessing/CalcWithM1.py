@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 
 # 读取数据
-df = pd.read_csv('./Data YYL/上证50Comment.csv')
+df = pd.read_csv('data/raw/上证50Comment.csv')
 
 # 数据预处理：根据总得分分类为正面、负面和中性
 df['情绪分类'] = np.where(df['总得分'] > 0, 1, np.where(df['总得分'] < 0, -1, 0))
@@ -25,4 +25,4 @@ for date in dates:
 
 # 保存结果
 out = pd.DataFrame(result, columns=['date', 'idx'])
-out.to_csv('./Data YYL/Out.csv', index=False)
+out.to_csv('data/processed/sentiment_daily_index_cnki.csv', index=False)
