@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 运行时产物
+runs/
+*.log
+
+# 训练中间快照（体积大，可由脚本重建）
+data/models/checkpoints/

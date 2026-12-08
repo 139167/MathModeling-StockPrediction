@@ -1,0 +1,11 @@
+Cohen's Kappa:
+Run1_vs_Run2: 0.745
+Run1_vs_Run3: 0.755
+Run1_vs_Run4: 0.752
+Run1_vs_Run5: 0.755
+Run2_vs_Run3: 0.743
+Run2_vs_Run4: 0.732
+Run2_vs_Run5: 0.7
+Run3_vs_Run4: 0.773
+Run3_vs_Run5: 0.726
+Run4_vs_Run5: 0.828

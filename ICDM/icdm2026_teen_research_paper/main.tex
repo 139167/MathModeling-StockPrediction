@@ -1,0 +1,243 @@
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\begin{document}
+
+\title{Mining Investor Sentiment with Large Language Models for Stock Market Forecasting: An Interpretable LSTM Study}
+
+\author{\IEEEauthorblockN{Xiaotong Mi}
+\IEEEauthorblockA{\textit{High School Student, Shanghai Star River Bilingual School}\\
+Shanghai, China\\
+mitermi@163.com}}
+
+\maketitle
+
+\begin{abstract}
+Stock forecasting models often use only structured market data. They may miss investor sentiment in online discussions. This study converts forum comments into a daily sentiment factor and adds it to an LSTM forecasting model. The data include the SSE 50 Index and 39,220 scored Eastmoney Stock Forum comments from 2018--2024. The sentiment-enhanced model performs better than the matched baseline on all reported test metrics. Its $R^2$ rises from 0.8958 to 0.9238. Reliability and SHAP analyses show that sentiment is stable and adds a small signal beyond price features.
+\end{abstract}
+
+\begin{IEEEkeywords}
+investor sentiment, large language model, LSTM, financial text mining, explainable AI
+\end{IEEEkeywords}
+
+\section{Introduction}
+Financial markets reflect both observable fundamentals and expectations about the future. Research in behavioral finance shows that bias, attention, and sentiment can affect asset prices \cite{barberis1998,baker2006}. Online investor communities also produce large amounts of text about market events. Forecasting models based only on price series do not use this information.
+
+This study asks a focused data-mining question: \emph{does investor sentiment mined from forum text add predictive information once recent market variables are already included?} The analysis concerns prediction rather than causal effects or trading profitability. A controlled experiment holds the model architecture fixed and adds only one input feature---the daily LLM-derived sentiment factor.
+
+Investor-forum language is informal, abbreviated, and context dependent. Lexicon methods are transparent and efficient. However, they may mishandle negation, sarcasm, new expressions, and financial terms \cite{loughran2011,taboada2011}. An LLM can examine the whole sentence before assigning a sentiment score. To test the added feature fairly, the study uses a matched ablation. Both LSTMs use the same look-back window, hidden size, dropout, layers, and training schedule.
+
+This study tests whether LLM-derived sentiment adds information beyond standard market variables. It scores 39,220 comments, checks score reliability, and compares two matched LSTMs. SHAP is then used to examine the role of each feature \cite{lundberg2017}. The study focuses on the sentiment signal, not on a new LSTM architecture.
+
+\section{Related Work and Research Questions}
+Investor sentiment can help explain departures from fully rational pricing. Biased beliefs may cause underreaction and overreaction \cite{barberis1998}. Sentiment effects can also vary across stocks \cite{baker2006}. Measures of online attention and fear may contain useful market information \cite{da2015}.
+
+Text mining provides a direct route to measuring such beliefs. Financial lexicons improve on general-purpose dictionaries because ordinary words can carry different meanings in financial contexts \cite{loughran2011}. More general sentiment-analysis research also documents the difficulty of assigning stable polarity when meaning depends on syntax and context \cite{pang2008,taboada2011}. The LLM is used as a semantic scorer rather than relying on isolated word counts.
+
+LSTM networks use gates to retain information over long sequences \cite{hochreiter1997}. This study combines LLM-based text analysis with an LSTM model. It asks three questions. (RQ1) Is daily sentiment associated with market variables? (RQ2) Does sentiment improve prediction on the later test period? (RQ3) Does sentiment make a separate contribution from price features?
+
+\section{Data and Sentiment Construction}
+\subsection{Market and Text Data}
+The market target is the SSE 50 Index (000016), which represents large and liquid firms listed in Shanghai. Daily market observations cover 2 January 2018 through 31 December 2024 and are obtained from the RESSET financial research database. The market data include closing price, daily percentage change, and return. The text source is the Eastmoney Stock Forum, a major Chinese securities discussion platform. Comments and timestamps over the same period were collected with an automated Python/ChromeDriver crawler. After cleaning and sentiment scoring, 39,220 comments are retained for analysis.
+
+Market and text data are aligned at daily frequency. Non-trading days are removed from the forecasting sequence so that each input window corresponds to market trading days. The forecasting baseline uses only closing price and daily percentage change, allowing the added value of the independently constructed sentiment feature to be examined directly. Figure~\ref{fig:pipeline} summarizes the end-to-end workflow and the controlled ablation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{pipeline_hq.pdf}
+\caption{End-to-end research pipeline. The controlled ablation changes only whether the daily sentiment factor is included in the LSTM input, while architecture and training settings are held fixed.}
+\label{fig:pipeline}
+\end{figure*}
+
+Before scoring, word-frequency and term-co-occurrence checks are used to inspect the collected corpus. Frequent references to the SSE 50 and its constituent firms are consistent with the intended forum source. This check cannot prove that every post is relevant, but it helps detect an obviously mismatched crawl.
+
+\subsection{LLM-Based Semantic Scoring}
+The finance-oriented prompt has three steps. First, the LLM identifies meaningful economic terms. Second, it interprets those terms in context. Third, it returns a score from $-1$ to $1$. Negative values are bearish, and positive values are bullish. This method uses sentence context instead of word counts alone.
+
+Scores are returned to two decimal places. Clear examples provide a simple face-validity check. The comment ``It will definitely fall tomorrow'' receives $-0.75$, while ``Everyone, buy SSE 50 stocks now'' receives $0.92$. These examples do not measure accuracy, but they show how the numeric scale is applied before daily aggregation.
+
+For day $t$, let $e_{i,t}$ denote the LLM sentiment score of comment $i$ and let $n_t$ be the number of valid comments. The daily sentiment factor is
+\begin{equation}
+S_t=\frac{1}{n_t}\sum_{i=1}^{n_t} e_{i,t}.
+\end{equation}
+The daily mean gives all comments equal weight and isolates semantic polarity without additional weighting by author influence, reading volume, or propagation structure.
+
+\begin{table}[t]
+\caption{Structure of the LLM Sentiment Scoring Procedure}
+\label{tab:prompt}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.75cm}p{6.55cm}@{}}
+\toprule
+Step & Operation \\
+\midrule
+1 & Identify key economic or market terms in the comment. \\
+2 & Interpret each term's implication under the current linguistic and financial context. \\
+3 & Produce one continuous score in $[-1,1]$; negative = bearish, positive = bullish. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reliability of LLM Scores}
+Generative models may return different scores across runs. The scoring process is therefore repeated five times. A two-way mixed intraclass correlation coefficient measures consistency. The single-measure ICC is 0.887 (95\% CI: 0.852--0.917). The average-measure ICC(3,5) is 0.975 (95\% CI: 0.966--0.982). This result shows high repeatability after averaging five runs.
+
+The gap between the single- and average-measure ICCs is also informative. One LLM call is less stable than the five-run mean. Averaging therefore reduces run-to-run variation before the sentiment series enters the forecasting model.
+
+\begin{table}[t]
+\caption{Repeatability of LLM Sentiment Scores}
+\label{tab:icc}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Measure & ICC & 95\% CI \\
+\midrule
+Single measure & 0.887 & 0.852--0.917 \\
+Average of 5 runs & 0.975 & 0.966--0.982 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Forecasting Model and Experimental Design}
+\subsection{LSTM Architecture}
+Both models use a two-layer LSTM. Each input is a 60-trading-day sequence $X\in\mathbb{R}^{60\times d}$. The baseline has two features ($d=2$): closing price and daily percentage change. The enhanced model adds $S_t$, so $d=3$. The first LSTM layer returns a 64-dimensional state at each time step. The second layer returns one 64-dimensional representation. A fully connected layer reduces it to 32 dimensions. The final output is the predicted next-day closing price. Dropout is 0.2. If $h_T\in\mathbb{R}^{64}$ is the final representation, the prediction head is
+\begin{equation}
+ z=\mathrm{ReLU}(W_1h_T+b_1),\qquad \hat{y}_{T+1}=W_2z+b_2,
+\end{equation}
+where $W_1$ maps 64 features to 32 and $W_2$ maps 32 features to one value. The two models share the same encoder and prediction head. Thus, the comparison focuses on the added sentiment input.
+
+\begin{table}[t]
+\caption{Common Forecasting Configuration}
+\label{tab:config}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Component & Setting \\
+\midrule
+Look-back window & 60 trading days \\
+Baseline features & Close, daily percentage change \\
+Enhanced features & Baseline + sentiment \\
+LSTM layers / hidden size & 2 / 64 \\
+Fully connected head & 64 $\rightarrow$ 32 $\rightarrow$ 1 \\
+Dropout & 0.2 \\
+Train--test split & 70\% / 30\%, chronological \\
+Training epochs & 275 \\
+Repeated runs & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 60-day window covers about two trading months. It is long enough to include recent changes but short enough to limit older market noise. The first recurrent layer retains a sequence of local time-step representations. The second layer combines them into the final 64-dimensional state. The stacked design follows earlier multi-layer LSTM forecasting work \cite{behura2023}.
+
+\subsection{Training and Evaluation Protocol}
+The data are split chronologically into 70\% for training and 30\% for testing. They are not randomly shuffled. Inputs are Z-score normalized. Candidate training lengths up to 300 epochs are inspected, and 275 epochs are used for both models. Each condition is run five times, and the mean metrics are reported. A separate validation set would provide a stronger way to select the training length.
+
+Four metrics are used: mean absolute error (MAE), mean squared error (MSE), mean absolute percentage error (MAPE), and $R^2$. MAE measures average absolute error. MSE gives more weight to large errors. MAPE reports percentage error, while $R^2$ measures explained variation. Only run-averaged results are available, so a paired significance test cannot be recovered. The paper reports changes in the metrics without claiming statistical significance.
+
+Both models use the same data split, architecture, dropout, look-back window, and epoch count. Their only intended difference is the sentiment feature. The test comparison therefore measures the added value of this text signal within the chosen setup.
+
+\section{Results}
+\subsection{Main Forecasting Results}
+Table~\ref{tab:fullresults} reports training and test performance. Sentiment improves all four reported metrics. On the later test period, MAE falls by 3.69\%, MSE by 26.90\%, and MAPE by 5.55\%. Test $R^2$ rises from 0.8958 to 0.9238. The larger change in MSE suggests that the model reduces some large errors.
+
+\begin{table}[t]
+\caption{Baseline and Sentiment-Enhanced LSTM Performance (error changes are relative; $R^2$ changes are absolute)}
+\label{tab:fullresults}
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Sample & Metric & Baseline & +Sentiment & Change \\
+\midrule
+Train & MAE & 54.2283 & 43.0470 & $-20.62\%$ \\
+Train & MSE & 4448.5062 & 2912.4475 & $-34.53\%$ \\
+Train & MAPE & 1.7700 & 1.4295 & $-19.24\%$ \\
+Train & $R^2$ & 0.9672 & 0.9785 & $+0.0113$ \\
+\midrule
+Test & MAE & 37.2599 & 35.8831 & $-3.69\%$ \\
+Test & MSE & 2536.7623 & 1854.3294 & $-26.90\%$ \\
+Test & MAPE & 1.5446 & 1.4588 & $-5.55\%$ \\
+Test & $R^2$ & 0.8958 & 0.9238 & $+0.0280$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The test period is later than the training period, so test performance is the main result. The gain applies to this sample and should not be treated as universal. A high $R^2$ for price levels may partly reflect price persistence. The experiment also does not include transaction costs or a trading rule. MAE falls slightly, while MSE falls much more. This may mean that sentiment reduces some large errors. However, individual residuals are unavailable, so this explanation is descriptive.
+
+\subsection{Correlation and Nonlinearity}
+The overall Spearman association between daily sentiment and the market indicators is about 0.21. This is a weak relationship. Most rolling 10-day coefficients lie between $-0.25$ and $0.25$, while the observed values remain roughly within $[-0.75,0.75]$. Three-day coefficients change more sharply and often take a few discrete values because each window contains very few observations. These short-window results show local variation, but they are noisy and exploratory.
+
+The weak overall correlation does not rule out a forecasting benefit. An LSTM can use nonlinear patterns that a single rank correlation cannot show. Sentiment may therefore act as a conditional signal rather than a simple proxy for price movement.
+
+\subsection{SHAP Interpretation}
+SHAP measures each feature's contribution to the model output \cite{lundberg2017}. Figure~\ref{fig:shap} shows the enhanced model. Closing price is the dominant predictor, followed by daily percentage change. Sentiment has a much smaller average contribution. Still, it has positive or negative SHAP values for some observations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{shap_summary_vector.pdf}
+\caption{SHAP summary for the sentiment-enhanced LSTM. Sentiment is weaker than price features but receives non-zero attributions for some observations.}
+\label{fig:shap}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{temporal_shap_hq.png}
+\caption{Temporal SHAP importance over the most recent 20 time steps: (a) baseline LSTM and (b) sentiment-enhanced LSTM. Recent observations carry most of the model importance; the enhanced model also assigns non-zero importance to sentiment.}
+\label{fig:temporal}
+\end{figure*}
+
+Sentiment adds to price information but does not replace it. Figure~\ref{fig:temporal} compares importance across time steps. Recent observations dominate in both models. The apparent influence horizon is about 9 days for the baseline and 15 days for the enhanced model. No threshold for this horizon was set in advance, so the difference is exploratory.
+
+The compact sentiment distribution in Figure~\ref{fig:shap} has several possible explanations. Daily averaging may weaken strong but conflicting comments. Forum reactions may also arrive after price changes, and timing mismatches add noise. These mechanisms are plausible interpretations, not results directly identified by SHAP.
+
+\subsection{Assessment of the Research Questions}
+For RQ1, sentiment has a weak positive overall association with the market indicators. For RQ2, the enhanced LSTM lowers all three error metrics and raises $R^2$. For RQ3, SHAP gives non-causal evidence that sentiment contributes to some predictions. The test-set ablation is the main evidence. Correlation and SHAP provide supporting analysis.
+
+\section{Discussion}
+The repeated LLM scores are stable, with ICC(3,5)=0.975. The sentiment-enhanced LSTM also improves all four test metrics. SHAP gives sentiment a non-zero contribution for part of the sample. These results indicate that the two baseline market features do not capture all the information in forum sentiment.
+
+Closing price remains the dominant input. Sentiment has a smaller and more selective role. It should be viewed as an additional feature, not a replacement for market data.
+
+The study has several limitations. First, it covers one Chinese large-cap index and one forum. Results may differ across markets and investor groups. Second, the daily mean gives every comment equal weight. It ignores posting volume, user differences, and information diffusion. Third, LLM scores may depend on the model version, prompt, and inference settings. Exact replication would require these details and the full model checkpoint.
+
+Fourth, the evaluation can be improved. The experiment uses a chronological 70/30 split and 275 training epochs, but no separate validation set is documented. The implementation record also does not show whether normalization used only the training data. Future work should fit normalization on past data, tune settings on a validation period, and keep the final test period untouched. Walk-forward testing could also measure stability across market regimes.
+
+The paper reports the data period, market index, text source, daily aggregation, model settings, split, metrics, and ICC method. A full replication package should also include the exact LLM checkpoint, prompt, decoding settings, software versions, and preprocessing code.
+
+The analysis is predictive, not causal. Forum comments may respond to price changes, and prices may react to investor beliefs. A causal study would need detailed timing or an external shock. Better price forecasts also do not guarantee trading profits after costs. The claim is therefore limited: the sentiment feature improves the matched LSTM on the later test period.
+
+\subsection{Implications}
+The main contribution is the connection between semantic text scoring and a controlled forecasting comparison. The LSTM architecture itself is standard. The useful question is whether an independently constructed text feature adds information after recent price variables are already present. The matched ablation gives a direct answer for this dataset because the look-back window, model size, split, and training schedule remain unchanged.
+
+The pattern of improvement also matters. Test MSE falls much more than test MAE. One possible explanation is that sentiment helps on a limited set of observations with larger baseline errors. The SHAP plot is consistent with a selective role: sentiment is small for most cases but non-zero for some. This explanation should remain tentative because observation-level residuals were not preserved for a direct error-stratified analysis.
+
+The framework is best viewed as a decision-support prototype, not a trading system. A daily sentiment series could complement price and volatility indicators in market monitoring. Extreme sentiment or a rapid change in sentiment may be useful as an alert for further review. A deployable system would still need exact post timestamps, transaction costs, volume and liquidity variables, and tests across changing market regimes. It should also distinguish influential users from repeated or low-information posts. Adding news, video transcripts, and other public sources may reduce dependence on a single forum, but each new source would require separate reliability checks.
+
+\subsection{Future Work}
+Future work should add persistence and standard time-series baselines. It should also use a separate validation period or walk-forward testing. Other targets could include returns, direction, and volatility. Tests with different prompts, LLM checkpoints, and aggregation rules would show whether the result is robust. Cross-market tests could further examine whether the sentiment effect changes by country, industry, or investor group.
+
+\section{Conclusion}
+This study adds LLM-derived forum sentiment to an LSTM stock forecasting model. The data cover the SSE 50 Index and 39,220 scored comments from 2018--2024. The sentiment scores have high repeatability. On the later test period, the enhanced model lowers MAE, MSE, and MAPE. It also raises $R^2$ from 0.8958 to 0.9238. SHAP shows that sentiment is weaker than price features but still contributes to some predictions.
+
+For this sample, forum sentiment adds predictive information beyond the baseline variables. Future work should improve validation, report complete LLM settings, and test more markets and prediction targets.
+
+\IEEEtriggeratref{2}
+\begin{thebibliography}{00}
+\bibitem{barberis1998} N. Barberis, A. Shleifer, and R. Vishny, ``A model of investor sentiment,'' \emph{Journal of Financial Economics}, vol. 49, no. 3, pp. 307--343, 1998, doi: 10.1016/S0304-405X(98)00027-0.
+\bibitem{baker2006} M. Baker and J. Wurgler, ``Investor sentiment and the cross-section of stock returns,'' \emph{The Journal of Finance}, vol. 61, no. 4, pp. 1645--1680, 2006, doi: 10.1111/j.1540-6261.2006.00885.x.
+\bibitem{da2015} Z. Da, J. Engelberg, and P. Gao, ``The sum of all FEARS: Investor sentiment and asset prices,'' \emph{The Review of Financial Studies}, vol. 28, no. 1, pp. 1--32, 2015, doi: 10.1093/rfs/hhu072.
+\bibitem{loughran2011} T. Loughran and B. McDonald, ``When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks,'' \emph{The Journal of Finance}, vol. 66, no. 1, pp. 35--65, 2011, doi: 10.1111/j.1540-6261.2010.01625.x.
+\bibitem{taboada2011} M. Taboada, J. Brooke, M. Tofiloski, K. Voll, and M. Stede, ``Lexicon-based methods for sentiment analysis,'' \emph{Computational Linguistics}, vol. 37, no. 2, pp. 267--307, 2011, doi: 10.1162/COLI\_a\_00049.
+\bibitem{pang2008} B. Pang and L. Lee, ``Opinion mining and sentiment analysis,'' \emph{Foundations and Trends in Information Retrieval}, vol. 2, no. 1--2, pp. 1--135, 2008, doi: 10.1561/1500000011.
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Computation}, vol. 9, no. 8, pp. 1735--1780, 1997, doi: 10.1162/neco.1997.9.8.1735.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, pp. 4765--4774, 2017.
+\bibitem{behura2023} J. P. Behura, S. D. Pande, and J. V. N. Ramesh, ``Stock price prediction using multi-layered sequential LSTM,'' \emph{EAI Endorsed Transactions on Scalable Information Systems}, vol. 11, no. 4, pp. 1--8, 2024, doi: 10.4108/eetsis.4585.
+\end{thebibliography}
+
+\end{document}
