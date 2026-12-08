@@ -13,5 +13,12 @@ venv/
 runs/
 *.log
 
+# LaTeX 构建中间产物
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
 # 训练中间快照（体积大，可由脚本重建）
 data/models/checkpoints/
