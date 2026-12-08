@@ -36,7 +36,6 @@
 │   ├── figures/           # 图（png/jpg/dot）
 │   └── tables/            # 指标与统计表
 ├── papers/
-│   ├── 2025-modeling/     # 2025 数学建模草稿
 │   ├── 2026-immc/         # 2026 IMMC 冬赛论文
 │   ├── 2026-sscs/         # 2026 上海青少年科学社项目论文
 │   └── 2026-icdm/         # ICDM 2026 Teen Research Paper（LaTeX 源 + 终稿 + 投稿记录）
@@ -103,7 +102,6 @@ python code/sentiment/相似度计算.py          # 相关性与 p 值热力图
 
 | 目录 | 内容 |
 |---|---|
-| `papers/2025-modeling/draft-2025.docx` | 2025 数学建模草稿（**未完成，正文仍含模板占位符**，仅供追溯） |
 | `papers/2026-immc/IMMC2026-winter-paper.docx` | 2026 IMMC 冬季赛论文（约 2.0 万字） |
 | `papers/2026-sscs/SSCS2026-project-paper.docx` | 2026 上海青少年科学社项目研究论文（约 1.8 万字） |
 | `papers/2026-icdm/` | ICDM 2026 Teen Research Paper：`main.tex`、终稿 PDF、图表源码、邀请函与审稿记录、旧稿 |

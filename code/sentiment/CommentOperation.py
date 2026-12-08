@@ -27,7 +27,7 @@ comment_num = data['comment_num']
 sentiments = []
 
 # Calculate average sentiment points for each date
-# The fuck is this fucking function?
+# 按天序号归组：同一天的评论取情感均值，作为当天情绪分
 for date in tqdm(dates):
     sentiment_points = 0
     count = 0

@@ -199,9 +199,9 @@ if __name__ == "__main__":
         for k, v in kappa_results.items():
             f.write(f"{k}: {v if v is not None else '计算失败'}\n")
     
-    print("\n✅ 处理完成！结果已保存到results目录:")
-    print("- combined_results.csv")
-    print("- score_distribution.png")
-    print("- bin_distribution.png")
-    print("- kappa_heatmap.png")
-    print("- kappa_results.txt")
+    print("\n✅ 处理完成！")
+    print("- 表格: results/tables/combined_results.csv")
+    print("- 表格: results/tables/kappa_results.txt")
+    print("- 图:   results/figures/score_distribution.png")
+    print("- 图:   results/figures/bin_distribution.png")
+    print("- 图:   results/figures/kappa_heatmap.png")
